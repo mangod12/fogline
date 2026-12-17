@@ -37,7 +37,7 @@ RECOMMENDATION
 python3 -m fogline.cli --from Delhi --to Agra --date 2026-12-23
 python3 -m fogline.cli --from Delhi --to Agra --date 2026-12-23 --json
 python3 -m fogline.server            # http://127.0.0.1:8781/  the same page the Lambda serves
-python3 -m unittest discover -s tests -t .    # 30 tests, all offline
+python3 -m unittest discover -s tests -t .    # 34 tests, all offline
 ```
 
 Python 3.10+, standard library only. No API keys, no accounts, no dependencies.

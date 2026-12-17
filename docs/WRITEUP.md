@@ -95,4 +95,4 @@ python3 -m fogline.server
 python3 -m unittest discover -s tests -t .
 ```
 
-30 tests, all offline against recorded fixtures. Standard library only.
+34 tests, all offline against recorded fixtures. Standard library only.

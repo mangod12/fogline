@@ -116,6 +116,37 @@ def ensure_role(iam, table_arn: str, dry: bool) -> str:
     return role["Arn"]
 
 
+def _error_code(exc: Exception) -> str:
+    resp = getattr(exc, "response", None)
+    if isinstance(resp, dict):
+        return ((resp.get("Error") or {}).get("Code") or "")
+    return ""
+
+
+def _role_not_ready(exc: Exception) -> bool:
+    """IAM is eventually consistent: a role created seconds ago is not always assumable yet."""
+    if _error_code(exc) != "InvalidParameterValueException":
+        return False
+    return "cannot be assumed by Lambda" in str(exc) or "role defined for the function" in str(exc)
+
+
+def create_function_with_retry(lam, timeout_s: float = 60.0, **kwargs):
+    """CreateFunction, retrying while IAM catches up. Anything else raises at once."""
+    deadline = time.time() + timeout_s
+    delay = 3.0
+    attempt = 0
+    while True:
+        attempt += 1
+        try:
+            return lam.create_function(**kwargs)
+        except Exception as exc:
+            if not _role_not_ready(exc) or time.time() + delay > deadline:
+                raise
+            print(f"    role not assumable yet (attempt {attempt}), retrying in {delay:.0f}s")
+            time.sleep(delay)
+            delay = min(delay * 1.5, 15.0)
+
+
 def ensure_function(lam, role_arn: str, table_name: str, dry: bool, zip_bytes: bytes) -> str:
     env = {"Variables": {"CACHE_TABLE": table_name}}
     try:
@@ -131,7 +162,8 @@ def ensure_function(lam, role_arn: str, table_name: str, dry: bool, zip_bytes: b
             print(f"  function {FUNCTION_NAME}: would be created")
             return "arn:aws:lambda:dry-run:function:fogline"
         print(f"  function {FUNCTION_NAME}: creating")
-        created = lam.create_function(
+        created = create_function_with_retry(
+            lam,
             FunctionName=FUNCTION_NAME,
             Runtime=RUNTIME,
             Architectures=["arm64"],
