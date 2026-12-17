@@ -65,7 +65,13 @@ this sits entirely inside the free tier and does not bill while idle.
 
 `deploy/deploy.py` deploys with boto3 alone (table, IAM role, function, public
 URL, idempotent, with a `--dry-run`), and `template.yaml` does the same through
-SAM for anyone who prefers it. The handler serves the same HTML the local server
+SAM for anyone who prefers it.
+
+Status, plainly: it is not deployed, because there is no AWS account behind this
+project yet. The code and the template are tested, the dry run walks the entire
+path without creating anything, and the deploy is one command once an account
+exists. I would rather say that than show a screenshot of something that does
+not exist. The handler serves the same HTML the local server
 does, so there is one rendering path, not two.
 
 ## What is not there

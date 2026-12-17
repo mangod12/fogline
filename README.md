@@ -80,6 +80,10 @@ The shape: one Lambda behind a Function URL (no API Gateway to pay for), a
 DynamoDB table with 5 RCU / 5 WCU for the cache, and nothing else. No NAT
 gateway, no always-on database, nothing that bills while idle.
 
+**Status: not deployed.** No AWS account exists for this project yet, so what is
+tested is the code and the template, and `--dry-run` walks the whole path
+without creating anything. When an account exists, the deploy is one command.
+
 ## Limits, stated plainly
 
 - Visibility is model output from Open-Meteo, not a road sensor. It is good at
