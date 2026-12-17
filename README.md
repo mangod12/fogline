@@ -12,22 +12,23 @@ would actually drive through at each hour you could leave.
 Real output for Delhi to Agra on 23 December 2026, from the command line:
 
 ```
+Delhi, National Capital Territory of Delhi  ->  Agra, Uttar Pradesh   2026-12-23
 204.1 km, about 154 min at 79.5 km/h, 15 points sampled
 
-Worst visibility anywhere on the corridor, by hour:
-  04:00        60 m  dense fog
-  05:00        60 m  dense fog
-  06:00        60 m  dense fog
-  07:00        60 m  dense fog
-  08:00        60 m  dense fog
-  09:00        80 m  dense fog
-  10:00       120 m  dense fog
-  11:00       140 m  dense fog
-  12:00      1020 m  haze
+  03:00        60 m  dense fog   ###################
+  04:00        60 m  dense fog   ###################
+  05:00        60 m  dense fog   ###################
+  06:00        60 m  dense fog   ###################
+  07:00        60 m  dense fog   ###################
+  08:00        60 m  dense fog   ###################
+  09:00        80 m  dense fog   ##################
+  10:00       120 m  dense fog   #################
+  11:00       140 m  dense fog   ################
+  12:00      1020 m  haze        #########
+  13:00      1460 m  haze        #######
 
 RECOMMENDATION
-  Leave at 10:30: fog near km 22 around 10:47, visibility 660 m, 15 km under 1 km.
-  The corridor clears from about 12:00.
+  Leave at 10:30, or later if you can: no departure between 04:00 and 11:00 misses the fog, but 10:30 meets the least of it, 15 km of the route under 1 km, the worst patch near km 22 at 660 m around 10:47. The corridor clears from about 12:00, so leaving after that is better still.
 ```
 
 ## Run it
@@ -36,7 +37,7 @@ RECOMMENDATION
 python3 -m fogline.cli --from Delhi --to Agra --date 2026-12-23
 python3 -m fogline.cli --from Delhi --to Agra --date 2026-12-23 --json
 python3 -m fogline.server            # http://127.0.0.1:8781/  the same page the Lambda serves
-python3 -m unittest discover -s tests -t .    # 29 tests, all offline
+python3 -m unittest discover -s tests -t .    # 30 tests, all offline
 ```
 
 Python 3.10+, standard library only. No API keys, no accounts, no dependencies.

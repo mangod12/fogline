@@ -125,6 +125,10 @@ class TestPlanner(unittest.TestCase):
         self.assertIn("Leave at", self.plan.advice)
         self.assertIn(self.plan.best.depart, self.plan.advice)
 
+    def test_advice_says_where_the_worst_patch_is(self):
+        self.assertIn("worst patch near km", self.plan.advice)
+        self.assertIn(f"{self.plan.best.worst_at_km:.0f}", self.plan.advice)
+
     def test_departure_list_covers_the_morning(self):
         times = [d.depart for d in self.plan.departures]
         self.assertEqual(times[0], "04:00")

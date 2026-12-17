@@ -28,9 +28,7 @@ For each candidate it totals how many kilometres of the drive would be under
 On Delhi to Agra for 23 December 2026, a real run against live data:
 
 ```
-RECOMMENDATION
-  Leave at 10:30: fog near km 22 around 10:47, visibility 660 m, 15 km under 1 km.
-  The corridor clears from about 12:00.
+Leave at 10:30, or later if you can: no departure between 04:00 and 11:00 misses the fog, but 10:30 meets the least of it, 15 km of the route under 1 km, the worst patch near km 22 at 660 m around 10:47. The corridor clears from about 12:00, so leaving after that is better still.
 ```
 
 The 04:00 departure on the same day drives 204 km of a 204 km route under 200 m
@@ -91,4 +89,4 @@ python3 -m fogline.server
 python3 -m unittest discover -s tests -t .
 ```
 
-29 tests, all offline against recorded fixtures. Standard library only.
+30 tests, all offline against recorded fixtures. Standard library only.

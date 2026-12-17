@@ -202,7 +202,8 @@ def plan(
             lifts_at = row["hour"]
             break
 
-    advice = _advice(best, lifts_at, corridor)
+    has_clean = any(d.fog_km == 0 for d in departures)
+    advice = _advice(best, lifts_at, corridor, has_clean)
     return Plan(
         origin=origin,
         destination=destination,
@@ -219,9 +220,27 @@ def plan(
     )
 
 
-def _advice(best: Departure | None, lifts_at: str | None, corridor: list[dict]) -> str:
+def _advice(best: Departure | None, lifts_at: str | None, corridor: list[dict], has_clean: bool = True) -> str:
     if best is None:
         return "No forecast data for this corridor yet."
+    if not has_clean and best.fog_km > 0:
+        text = (
+            f"Leave at {best.depart}, or later if you can: no departure between 04:00 and 11:00 misses the "
+            f"fog, but {best.depart} meets the least of it, {best.fog_km:.0f} km of the route under 1 km"
+        )
+        if best.dense_km > 0:
+            text += f" and {best.dense_km:.0f} km under 200 m"
+        if best.worst_visibility_m is not None:
+            text += (
+                f", the worst patch near km {best.worst_at_km:.0f} at "
+                f"{best.worst_visibility_m:.0f} m around {best.worst_hour}"
+            )
+        text += "."
+        if lifts_at:
+            text += f" The corridor clears from about {lifts_at}, so leaving after that is better still."
+        else:
+            text += " The forecast shows no clear window on this corridor today; consider waiting, or not driving."
+        return text
     if best.dense_km == 0 and best.fog_km == 0:
         if any(row["band"] == "dense fog" for row in corridor):
             return (

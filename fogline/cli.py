@@ -73,6 +73,24 @@ def render(p, obs) -> str:
     return "\n".join(out)
 
 
+def _validate_day(day: str) -> str:
+    from datetime import date as _date
+
+    try:
+        wanted = _date.fromisoformat(day)
+    except ValueError:
+        raise SystemExit(f"--date wants YYYY-MM-DD, got {day!r}")
+    today = _date.today()
+    if wanted < today:
+        raise SystemExit(f"{day} is in the past. Fogline plans ahead, not behind.")
+    if (wanted - today).days > 15:
+        raise SystemExit(
+            f"{day} is outside the forecast window. Open-Meteo forecasts about 16 days ahead, "
+            f"so the furthest useful date today is {(today + timedelta(days=15)).isoformat()}."
+        )
+    return day
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fogline", description="Pick the departure window that dodges the fog.")
     ap.add_argument("--from", dest="origin", required=True, help="starting place, e.g. Delhi")
@@ -83,7 +101,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true", help="emit the whole plan as JSON")
     args = ap.parse_args(argv)
 
-    p, obs = build_plan(args.origin, args.destination, args.date, args.every_km, args.speed)
+    _validate_day(args.date)
+    try:
+        p, obs = build_plan(args.origin, args.destination, args.date, args.every_km, args.speed)
+    except LookupError as exc:
+        raise SystemExit(f"{exc}. Check the spelling, or try the nearest larger town.")
+    except Exception as exc:
+        raise SystemExit(f"Could not build a plan: {type(exc).__name__}: {exc}")
     if args.json:
         payload = asdict(p)
         payload["observations"] = [asdict(o) for o in obs]
