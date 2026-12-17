@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,12 +63,12 @@ class TestCreateRetry(unittest.TestCase):
 
     def test_dry_run_creates_nothing(self):
         argv = ["deploy.py", "--dry-run"]
-        original = deploy.sys.argv
-        deploy.sys.argv = argv
+        original = sys.argv
+        sys.argv = argv
         try:
             self.assertEqual(deploy.main(), 0)
         finally:
-            deploy.sys.argv = original
+            sys.argv = original
 
 
 if __name__ == "__main__":
