@@ -1,0 +1,50 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Fogline - departure windows that dodge north India's winter fog
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 30
+
+Resources:
+  CorridorCache:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  FoglineFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: fogline.aws.handler.lambda_handler
+      Description: Plans a departure window for one fog corridor
+      Environment:
+        Variables:
+          CACHE_TABLE: !Ref CorridorCache
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CorridorCache
+      FunctionUrlConfig:
+        AuthType: NONE
+
+Outputs:
+  FoglineUrl:
+    Description: Public page
+    Value: !GetAtt FoglineFunctionUrl.FunctionUrl
+  CacheTable:
+    Value: !Ref CorridorCache
