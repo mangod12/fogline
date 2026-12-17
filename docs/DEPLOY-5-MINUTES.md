@@ -4,9 +4,11 @@ You need an AWS account and a browser. Nothing to install, nothing to read.
 
 ## 1. Open CloudShell
 
-Sign in at https://console.aws.amazon.com, check the region picker in the top
-right says **Asia Pacific (Mumbai) ap-south-1**, then click the CloudShell icon
-in the top bar (a square with `>_` in it). Wait for the prompt.
+Sign in at https://console.aws.amazon.com, then click the CloudShell icon in the
+top bar (a square with `>_` in it) and wait for the prompt.
+
+Use whichever region you like, but the `--region` in the command must be the
+same one: **ap-south-1** is Mumbai, **ap-southeast-2** is Sydney.
 
 ## 2. Paste this
 
@@ -14,13 +16,19 @@ in the top bar (a square with `>_` in it). Wait for the prompt.
 git clone https://github.com/mangod12/fogline.git && cd fogline && python3 deploy/deploy.py --region ap-south-1
 ```
 
-It takes about a minute and prints, at the end:
+It takes a minute or two, and prints, at the end:
 
 ```
 Fogline is at https://<something>.lambda-url.ap-south-1.on.aws/
 ```
 
 Open that link. It is the live page.
+
+If it stops with "The role defined for the function cannot be assumed by
+Lambda", that is IAM taking a few seconds to catch up. The script now waits and
+retries that for up to a minute by itself. If it still fails, run the same line
+again: the table and role already exist, so the second run picks up where the
+first stopped.
 
 ## 3. Paste this back to me
 
